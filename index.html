@@ -1,0 +1,191 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Expense Tracker</title>
+  <link rel="stylesheet" href="style.css" />
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Mono:wght@300;400;500&display=swap" rel="stylesheet">
+</head>
+<body>
+
+  <!-- Background texture -->
+  <div class="bg-grid"></div>
+  <div class="noise-overlay"></div>
+
+  <div class="app-wrapper">
+
+    <!-- HEADER -->
+    <header class="app-header">
+      <div class="header-brand">
+        <span class="brand-icon">₹</span>
+        <div>
+          <h1 class="brand-title">LEDGER</h1>
+          <p class="brand-sub">Personal Finance Tracker</p>
+        </div>
+      </div>
+      <div class="header-date" id="currentDate"></div>
+    </header>
+
+    <!-- BALANCE CARD -->
+    <section class="balance-section">
+      <div class="balance-card">
+        <div class="balance-label">TOTAL BALANCE</div>
+        <div class="balance-amount" id="totalBalance">₹0.00</div>
+        <div class="balance-indicator" id="balanceIndicator"></div>
+      </div>
+
+      <div class="summary-cards">
+        <div class="summary-card income-card">
+          <div class="summary-icon">↑</div>
+          <div class="summary-info">
+            <span class="summary-label">INCOME</span>
+            <span class="summary-amount" id="totalIncome">₹0.00</span>
+          </div>
+        </div>
+        <div class="summary-card expense-card">
+          <div class="summary-icon">↓</div>
+          <div class="summary-info">
+            <span class="summary-label">EXPENSES</span>
+            <span class="summary-amount" id="totalExpenses">₹0.00</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- MAIN CONTENT -->
+    <div class="main-content">
+
+      <!-- ADD TRANSACTION FORM -->
+      <section class="form-section">
+        <h2 class="section-title">
+          <span class="title-num">01</span>
+          Add Transaction
+        </h2>
+
+        <form id="transactionForm" novalidate>
+          <div class="form-group">
+            <label for="txType">Type</label>
+            <div class="type-toggle">
+              <button type="button" class="type-btn active" data-type="income" id="incomeBtn">
+                <span class="type-dot income-dot"></span>Income
+              </button>
+              <button type="button" class="type-btn" data-type="expense" id="expenseBtn">
+                <span class="type-dot expense-dot"></span>Expense
+              </button>
+            </div>
+            <input type="hidden" id="txType" value="income">
+          </div>
+
+          <div class="form-group">
+            <label for="txDescription">Description</label>
+            <input
+              type="text"
+              id="txDescription"
+              placeholder="e.g. Salary, Grocery, Rent…"
+              maxlength="50"
+              autocomplete="off"
+            />
+            <span class="error-msg" id="descError"></span>
+          </div>
+
+          <div class="form-group">
+            <label for="txAmount">Amount (₹)</label>
+            <input
+              type="number"
+              id="txAmount"
+              placeholder="0.00"
+              min="0.01"
+              step="0.01"
+              autocomplete="off"
+            />
+            <span class="error-msg" id="amountError"></span>
+          </div>
+
+          <div class="form-group">
+            <label for="txCategory">Category</label>
+            <div class="select-wrapper">
+              <select id="txCategory">
+                <optgroup label="Income">
+                  <option value="Salary">💼 Salary</option>
+                  <option value="Freelance">💻 Freelance</option>
+                  <option value="Investment">📈 Investment</option>
+                  <option value="Gift">🎁 Gift</option>
+                  <option value="Other Income">💰 Other Income</option>
+                </optgroup>
+                <optgroup label="Expense">
+                  <option value="Food">🍔 Food</option>
+                  <option value="Transport">🚗 Transport</option>
+                  <option value="Housing">🏠 Housing</option>
+                  <option value="Health">💊 Health</option>
+                  <option value="Entertainment">🎬 Entertainment</option>
+                  <option value="Shopping">🛍️ Shopping</option>
+                  <option value="Education">📚 Education</option>
+                  <option value="Utilities">💡 Utilities</option>
+                  <option value="Other Expense">📌 Other Expense</option>
+                </optgroup>
+              </select>
+              <span class="select-arrow">▾</span>
+            </div>
+          </div>
+
+          <button type="submit" class="submit-btn" id="submitBtn">
+            <span class="btn-text">Add Transaction</span>
+            <span class="btn-icon">+</span>
+          </button>
+        </form>
+      </section>
+
+      <!-- TRANSACTION HISTORY -->
+      <section class="history-section">
+        <div class="history-header">
+          <h2 class="section-title">
+            <span class="title-num">02</span>
+            History
+          </h2>
+          <div class="history-controls">
+            <input type="text" id="searchBox" placeholder="Search…" class="search-input" />
+            <button class="clear-all-btn" id="clearAllBtn" title="Clear all transactions">Clear All</button>
+          </div>
+        </div>
+
+        <div class="filter-tabs">
+          <button class="filter-tab active" data-filter="all">All</button>
+          <button class="filter-tab" data-filter="income">Income</button>
+          <button class="filter-tab" data-filter="expense">Expense</button>
+        </div>
+
+        <div id="transactionList" class="transaction-list">
+          <!-- Transactions rendered here -->
+        </div>
+
+        <div id="emptyState" class="empty-state hidden">
+          <div class="empty-icon">◎</div>
+          <p>No transactions yet.<br>Add one above to get started.</p>
+        </div>
+      </section>
+
+    </div><!-- /.main-content -->
+
+  </div><!-- /.app-wrapper -->
+
+  <!-- DELETE CONFIRM MODAL -->
+  <div class="modal-overlay hidden" id="deleteModal">
+    <div class="modal">
+      <div class="modal-icon">⚠</div>
+      <h3 class="modal-title">Delete Transaction?</h3>
+      <p class="modal-body">This action cannot be undone.</p>
+      <div class="modal-actions">
+        <button class="modal-btn cancel-btn" id="cancelDelete">Cancel</button>
+        <button class="modal-btn confirm-btn" id="confirmDelete">Delete</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- TOAST -->
+  <div class="toast hidden" id="toast"></div>
+
+  <script src="app.js"></script>
+</body>
+</html>
